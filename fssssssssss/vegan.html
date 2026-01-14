@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vegan Recipes - Flavour Forge</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>Vegan Recipes</h1>
+        <nav>
+            <a href="index.html" class="button">Home</a>
+            <a href="categories.html" class="button">Categories</a>
+        </nav>
+    </header>
+    <main class="container mt-5">
+        <div id="recipe-list" class="row"></div>
+    </main>
+    <footer>
+        <p>&copy; 2025 Flavour Forge. All rights reserved.</p>
+    </footer>
+
+    <script>
+        fetch('https://www.themealdb.com/api/json/v1/1/filter.php?c=Vegan')
+            .then(response => response.json())
+            .then(data => {
+                const recipes = data.meals;
+                const recipeList = document.getElementById('recipe-list');
+                recipes.forEach(recipe => {
+                    const recipeCard = `
+                        <div class="col-md-4">
+                            <div class="card">
+                                <img src="${recipe.strMealThumb}" class="card-img-top" alt="${recipe.strMeal}">
+                                <div class="card-body">
+                                    <h5 class="card-title">${recipe.strMeal}</h5>
+                                    <a href="recipe.html?id=${recipe.idMeal}" class="btn btn-primary">View Recipe</a>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    recipeList.innerHTML += recipeCard;
+                });
+            })
+            .catch(error => console.error('Error fetching vegan recipes:', error));
+    </script>
+</body>
+</html>

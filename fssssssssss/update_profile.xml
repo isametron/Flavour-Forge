@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<userProfileUpdate>
+    <user>
+        <username>new_username</username>
+        <email>new_email@example.com</email>
+        <password>new_hashed_password</password>
+        <dietType>vegetarian</dietType>
+    </user>
+</userProfileUpdate>

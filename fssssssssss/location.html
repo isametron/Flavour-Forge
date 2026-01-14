@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nearby Markets Finder</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        #map {
+            height: 400px;
+            width: 100%;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Find Nearby Markets</h1>
+            <nav>
+                <a href="index.html" class="button">Home</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="location-finder">
+            <h2>Discover Local Markets</h2>
+            <button id="location-button" class="btn btn-primary">Find Nearby Markets</button>
+            
+            <div id="map"></div>
+            
+            <section class="market-results">
+                <h3>Nearby Markets</h3>
+                <ul id="market-list" class="market-list"></ul>
+            </section>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Flavour Forge. All rights reserved.</p>
+    </footer>
+
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBcpQH4aJkVlATdoTTLKb6v4sEtNU6UGEk&libraries=places"></script>
+    <script>
+        document.getElementById('location-button').addEventListener('click', function() {
+            const locationButton = this;
+            locationButton.disabled = true;
+            locationButton.textContent = 'Searching...';
+
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        const lat = position.coords.latitude;
+                        const lon = position.coords.longitude;
+                        findNearbyMarkets(lat, lon, locationButton);
+                    }, 
+                    function() {
+                        alert('Unable to retrieve your location.');
+                        locationButton.disabled = false;
+                        locationButton.textContent = 'Find Nearby Markets';
+                    }
+                );
+            } else {
+                alert('Geolocation is not supported by this browser.');
+                locationButton.disabled = false;
+                locationButton.textContent = 'Find Nearby Markets';
+            }
+        });
+
+        function findNearbyMarkets(lat, lon, locationButton) {
+            // Create map center
+            const location = new google.maps.LatLng(lat, lon);
+            
+            // Create map
+            const map = new google.maps.Map(document.getElementById('map'), {
+                center: location,
+                zoom: 15
+            });
+
+            // Create marker for user's location
+            new google.maps.Marker({
+                position: location,
+                map: map,
+                title: 'Your Location',
+                icon: 'http://maps.google.com/mapfiles/ms/icons/blue-dot.png'
+            });
+
+            // Search for nearby markets
+            const request = {
+                location: location,
+                radius: '2000', // 2 km radius
+                types: ['grocery_or_supermarket', 'supermarket', 'food_store']
+            };
+
+            const service = new google.maps.places.PlacesService(map);
+            service.nearbySearch(request, function(results, status) {
+                const marketList = document.getElementById('market-list');
+                marketList.innerHTML = ''; // Clear previous results
+
+                if (status === google.maps.places.PlacesServiceStatus.OK) {
+                    results.slice(0, 10).forEach(place => {
+                        // Create list item for each market
+                        const li = document.createElement('li');
+                        
+                        // Create marker for each market
+                        new google.maps.Marker({
+                            position: place.geometry.location,
+                            map: map,
+                            title: place.name
+                        });
+
+                        // Populate list item with market details
+                        li.innerHTML = `
+                            <strong>${place.name}</strong>
+                            <p>Address: ${place.vicinity}</p>
+                            <p>Rating: ${place.rating || 'Not rated'} 
+                               (${place.user_ratings_total || 0} reviews)</p>
+                        `;
+                        marketList.appendChild(li);
+                    });
+                } else {
+                    marketList.innerHTML = '<li>No markets found nearby.</li>';
+                }
+
+                // Reset button state
+                locationButton.disabled = false;
+                locationButton.textContent = 'Find Nearby Markets';
+            });
+        }
+    </script>
+</body>
+</html>
